@@ -1,0 +1,583 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+
+/**
+ * Centralised UI strings for hsk-v1.
+ * All user-facing text flows through this module.
+ * Languages: ar (default RTL), en, cn (CN strings re-use Han characters where natural).
+ */
+
+const shared = {
+  brand: "hsk-v1",
+  productLine: "HSK 1 Learning Platform",
+  videoSrc: "/media/hero.mp4",
+};
+
+const navKeys = [
+  { id: "learn",      to: "/learn"      },
+  { id: "lessons",    to: "/lessons"    },
+  { id: "vocab",      to: "/vocab"      },
+  { id: "flashcards", to: "/flashcards" },
+  { id: "reading",    to: "/reading"    },
+  { id: "grammar",    to: "/grammar"    },
+  { id: "exercises",  to: "/exercises"  },
+  { id: "exam",       to: "/exam"       },
+  { id: "dictionary", to: "/dictionary" },
+];
+
+const navLabels = {
+  ar: { learn: "المنصّة", lessons: "الدروس", vocab: "المفردات", flashcards: "البطاقات", reading: "القراءة", grammar: "القواعد", exercises: "تمارين", exam: "اختبار", dictionary: "قاموس", writing: "الكتابة", listening: "الاستماع", imageQuiz: "صور" },
+  en: { learn: "Platform", lessons: "Lessons", vocab: "Vocab", flashcards: "Flashcards", reading: "Reading", grammar: "Grammar", exercises: "Exercises", exam: "Exam", dictionary: "Dictionary", writing: "Writing", listening: "Listening", imageQuiz: "Image Quiz" },
+  cn: { learn: "平台", lessons: "课程", vocab: "词汇", flashcards: "闪卡", reading: "阅读", grammar: "语法", exercises: "练习", exam: "考试", dictionary: "字典", writing: "书写", listening: "听力", imageQuiz: "图片测试" },
+};
+
+const featureCards = {
+  ar: [
+    { id: "lessons",    title: "15 درسًا منظّمًا", desc: "نتدرّج من التحيّة وحتى أدوات الربط، باتباع تقسيم HSK 1 الكلاسيكي." },
+    { id: "vocab",      title: "150 كلمة أساسيّة", desc: "كلّ كلمة بالهانزي، البينين، نوع الكلمة، وترجمة عربيّة وإنجليزيّة." },
+    { id: "reading",    title: "قراءة قابلة للضغط", desc: "اضغط على أيّ حرف داخل النصّ لترى البينين والمعنى فورًا." },
+    { id: "exercises",  title: "تمارين متعدّدة", desc: "اختياري، تكميل، توصيل، إعادة ترتيب — مع تصحيح فوري." },
+    { id: "exam",       title: "اختبار تجريبي", desc: "اختبار قصير يمزج الكلمات والقواعد، مع نتيجة وحفظ التقدّم." },
+    { id: "flashcards", title: "بطاقات السرعة", desc: "وجه عربي، وجه صيني، تتبّع ما تعلّمته." },
+  ],
+  en: [
+    { id: "lessons",    title: "15 structured lessons", desc: "Climb from greetings to connectors following the classic HSK 1 sequence." },
+    { id: "vocab",      title: "150 core words",       desc: "Hanzi, pinyin, part of speech, AR + EN gloss for every word." },
+    { id: "reading",    title: "Tap-to-translate reading", desc: "Tap any character in a paragraph to see its pinyin and meaning instantly." },
+    { id: "exercises",  title: "Mixed exercises",       desc: "Multiple choice, fill-in, match and reorder — with instant feedback." },
+    { id: "exam",       title: "Mock exam",             desc: "A short randomised exam mixing vocab and grammar with persistent scoring." },
+    { id: "flashcards", title: "Flashcards",            desc: "Two-sided cards with progress tracking for what you've learned." },
+  ],
+  cn: [
+    { id: "lessons",    title: "15 节有序课程",  desc: "按 HSK 1 经典顺序，从打招呼到连词。" },
+    { id: "vocab",      title: "150 个核心词",   desc: "汉字、拼音、词性，附阿拉伯语与英语注释。" },
+    { id: "reading",    title: "可点译阅读",     desc: "点击段落中的任意汉字即可查看拼音与释义。" },
+    { id: "exercises",  title: "综合练习",       desc: "选择、填空、连线、排序，即时反馈。" },
+    { id: "exam",       title: "模拟考试",       desc: "随机抽题混合词汇与语法，自动记录成绩。" },
+    { id: "flashcards", title: "闪卡",          desc: "双面闪卡，跟踪你已掌握的词。" },
+  ],
+};
+
+const content = {
+  ar: {
+    dir: "rtl",
+    lang: "ar",
+    htmlLang: "ar",
+    shared,
+    nav: { keys: navKeys, labels: navLabels.ar, primary: "ابدأ التعلّم" },
+    hero: {
+      eyebrow: "HSK · 1 / المستوى الأوّل",
+      titlePre: "تعلّم الصينيّة",
+      titleEm: "كما يجب",
+      titlePost: "خطوة بخطوة.",
+      lede: "150 كلمة، 15 درسًا، قواعد البدء، قراءة تفاعليّة، واختبار تجريبي — كلّ شيء في مكان واحد.",
+      ctaPrimary: "افتح المنصّة",
+      ctaSecondary: "تصفّح المفردات",
+      cuesEyebrow: "مساق HSK 1",
+      cues: ["تحيّات", "ضمائر", "العائلة", "أرقام", "وقت", "أكل", "صفات", "اتجاهات", "طقس", "روتين", "صحّة", "ربط"],
+      hint: "مرّر للتحكم بالفيديو",
+    },
+    landing: {
+      featuresEyebrow: "ماذا تجد هنا",
+      featuresTitle: "منصّة hsk-v1 — كلّ ما تحتاجه للبدء.",
+      features: featureCards.ar,
+      ctaTitle: "جاهز للبدء؟",
+      ctaSubtitle: "افتح لوحة التحكّم وابدأ من الدرس الأوّل.",
+      ctaButton: "ابدأ من الدرس 1",
+    },
+    dashboard: {
+      eyebrow: "اللوحة",
+      title: "لوحة التعلّم",
+      subtitle: "تابع تقدّمك في 15 درسًا و 150 كلمة.",
+      progress: "نسبة الإنجاز",
+      learnedWords: "كلمات مُتقنة",
+      lessonsDone: "دروس مكتملة",
+      examScore: "أعلى نتيجة اختبار",
+      cards: {
+        lessons: "متابعة الدروس",
+        vocab: "تصفّح المفردات",
+        flashcards: "تدرّب على البطاقات",
+        reading: "اقرأ النصوص",
+        exercises: "حلّ تمارين",
+        exam: "خذ اختبارًا",
+      },
+      none: "لم تبدأ بعد — اضغط أيّ بطاقة للانطلاق.",
+      reset: "إعادة ضبط التقدّم",
+      resetConfirm: "هل أنت متأكّد من حذف كلّ التقدّم محليًّا؟",
+    },
+    lessonsList: {
+      eyebrow: "الدروس",
+      title: "كلّ دروس HSK 1",
+      subtitle: "اضغط أيّ درس لتفتح المفردات، القاعدة، النصّ، والتمارين.",
+      vocabCount: "كلمات",
+      grammarCount: "قواعد",
+      exercisesCount: "تمارين",
+      open: "افتح الدرس",
+    },
+    lessonView: {
+      vocab: "مفردات الدرس",
+      grammar: "نقاط القواعد",
+      reading: "نصّ القراءة",
+      exercises: "تمارين الدرس",
+      markDone: "علّم كمنتهٍ",
+      doneState: "تمّ ✔",
+      next: "الدرس التالي",
+      prev: "الدرس السابق",
+      readingHint: "اضغط على أيّ حرف صيني لرؤية الترجمة.",
+      exampleLabel: "مثال",
+    },
+    vocab: {
+      eyebrow: "المفردات",
+      title: "كلّ كلمات HSK 1",
+      subtitle: "150 كلمة أساسيّة. اضغط على الكلمة لإضافتها إلى المُتقن.",
+      filterAll: "الكلّ",
+      filterLearned: "المُتقن",
+      filterUnlearned: "غير المُتقن",
+      searchPlaceholder: "ابحث بالعربيّة، الإنجليزيّة، الهانزي أو البينين…",
+      learned: "مُتقن",
+      mark: "علّم كمُتقن",
+      unmark: "إلغاء",
+      empty: "لا توجد كلمات مطابقة.",
+    },
+    flashcards: {
+      eyebrow: "البطاقات",
+      title: "بطاقات HSK 1",
+      subtitle: "اضغط على البطاقة لقلبها. اختر (أعرف) لتسجيلها كمُتقن.",
+      front: "هانزي",
+      back: "ترجمة",
+      know: "أعرف",
+      dontKnow: "لا أعرف",
+      next: "التالي",
+      prev: "السابق",
+      done: "أنهيت كلّ البطاقات!",
+      restart: "إعادة من البداية",
+      filterByLesson: "اختر الدرس",
+      allLessons: "كلّ الدروس",
+    },
+    reading: {
+      eyebrow: "القراءة",
+      title: "نصوص HSK 1",
+      subtitle: "نصوص قصيرة بمفردات الدرس. اضغط أيّ حرف لرؤية المعنى.",
+    },
+    writing: {
+      eyebrow: "الكتابة",
+      title: "تدرّب على الكتابة",
+      subtitle: "تتبّع شكل الحرف وعدد ضرباته. مناسب للمبتدئين.",
+      strokesLabel: "عدد الضربات",
+      hint: "اضغط على البطاقة لرؤية التفاصيل التالية.",
+    },
+    listening: {
+      eyebrow: "الاستماع",
+      title: "تدريب الاستماع",
+      subtitle: "نستخدم تركيب الكلام في المتصفح لقراءة النصّ بصوت عالٍ.",
+      play: "استمع",
+      stop: "إيقاف",
+      repeat: "كرّر",
+      ttsUnavailable: "متصفّحك لا يدعم نطق الصينيّة، جرّب متصفّحًا آخر.",
+    },
+    grammar: {
+      eyebrow: "القواعد",
+      title: "قواعد HSK 1",
+      subtitle: "أهمّ التراكيب مرتّبة حسب الدرس.",
+      examples: "أمثلة",
+    },
+    exercises: {
+      eyebrow: "تمارين",
+      title: "تمارين شاملة",
+      subtitle: "تمارين متنوّعة من جميع الدروس. صحّح إجابتك ثمّ تابع.",
+      check: "تحقّق",
+      correct: "إجابة صحيحة",
+      wrong: "إجابة خاطئة",
+      next: "التالي",
+      finish: "أنهيت كلّ التمارين!",
+      restart: "إعادة",
+      score: "نتيجتك",
+    },
+    exam: {
+      eyebrow: "اختبار",
+      title: "اختبار تجريبي HSK 1",
+      subtitle: "20 سؤالًا مختلطًا من المفردات والقواعد.",
+      start: "ابدأ الاختبار",
+      submit: "أرسل النتيجة",
+      result: "نتيجة الاختبار",
+      again: "اختبار جديد",
+      questionN: "سؤال",
+      of: "من",
+      yourAnswer: "إجابتك",
+      correctAnswer: "الإجابة الصحيحة",
+      keep: "احفظ النتيجة",
+    },
+    dictionary: {
+      eyebrow: "قاموس",
+      title: "قاموس hsk-v1",
+      subtitle: "ابحث عن أيّ كلمة بأي لغة من اللغات الثلاث.",
+      placeholder: "ابحث…",
+      empty: "لا توجد نتائج. حاول كتابة هانزي أو بينين أو معنى.",
+      partOfSpeech: "نوع الكلمة",
+    },
+    imageQuiz: {
+      eyebrow: "صور",
+      title: "اختبار الصور",
+      subtitle: "اختر الكلمة الصينيّة المناسبة للصورة. اضغط على الصورة التالية للمتابعة.",
+      next: "صورة جديدة",
+    },
+    footer: {
+      tagline: "hsk-v1 — منصّة تعلّم الصينيّة بالعربيّة.",
+      langs: "اللغات",
+      product: "المنتج",
+      legal: "ملاحظة",
+      copyright: "حقوق المنصّة محفوظة. المفردات الأساسيّة مرجعية متاحة عامّة، والأمثلة والنصوص أصليّة.",
+      built: "بُني بحبٍّ بـ React + FastAPI",
+    },
+    common: {
+      back: "رجوع",
+      home: "الرئيسيّة",
+      go: "اذهب",
+      open: "افتح",
+      close: "إغلاق",
+      yes: "نعم",
+      no: "لا",
+      retry: "أعد",
+      skipped: "تخطّيت",
+    },
+    languageSwitchLabel: "اللغة",
+  },
+
+  en: {
+    dir: "ltr",
+    lang: "en",
+    htmlLang: "en",
+    shared,
+    nav: { keys: navKeys, labels: navLabels.en, primary: "Start learning" },
+    hero: {
+      eyebrow: "HSK · Level 1",
+      titlePre: "Learn Chinese",
+      titleEm: "the right way,",
+      titlePost: "step by step.",
+      lede: "150 words, 15 lessons, beginner grammar, tap-to-translate reading and a mock exam — all in one place.",
+      ctaPrimary: "Open the platform",
+      ctaSecondary: "Browse vocabulary",
+      cuesEyebrow: "HSK 1 syllabus",
+      cues: ["Greetings", "Pronouns", "Family", "Numbers", "Time", "Food", "Adjectives", "Directions", "Weather", "Routine", "Health", "Connectors"],
+      hint: "Scroll to control the video",
+    },
+    landing: {
+      featuresEyebrow: "What's inside",
+      featuresTitle: "hsk-v1 — everything you need to start HSK 1.",
+      features: featureCards.en,
+      ctaTitle: "Ready to begin?",
+      ctaSubtitle: "Open the dashboard and start with lesson one.",
+      ctaButton: "Start at lesson 1",
+    },
+    dashboard: {
+      eyebrow: "Dashboard",
+      title: "Learning dashboard",
+      subtitle: "Track your progress across 15 lessons and 150 words.",
+      progress: "Completion",
+      learnedWords: "Words mastered",
+      lessonsDone: "Lessons done",
+      examScore: "Best exam score",
+      cards: {
+        lessons: "Continue lessons",
+        vocab: "Browse vocabulary",
+        flashcards: "Train flashcards",
+        reading: "Read texts",
+        exercises: "Run exercises",
+        exam: "Take an exam",
+      },
+      none: "Nothing started yet — tap any card to begin.",
+      reset: "Reset progress",
+      resetConfirm: "Wipe all locally stored progress?",
+    },
+    lessonsList: {
+      eyebrow: "Lessons",
+      title: "All HSK 1 lessons",
+      subtitle: "Tap any lesson to open vocabulary, grammar, reading and exercises.",
+      vocabCount: "words",
+      grammarCount: "grammar",
+      exercisesCount: "exercises",
+      open: "Open lesson",
+    },
+    lessonView: {
+      vocab: "Lesson vocabulary",
+      grammar: "Grammar focus",
+      reading: "Reading text",
+      exercises: "Lesson exercises",
+      markDone: "Mark as done",
+      doneState: "Done ✔",
+      next: "Next lesson",
+      prev: "Previous lesson",
+      readingHint: "Tap any Chinese character to see its translation.",
+      exampleLabel: "Example",
+    },
+    vocab: {
+      eyebrow: "Vocabulary",
+      title: "Every HSK 1 word",
+      subtitle: "150 core words. Tap a word to mark it as mastered.",
+      filterAll: "All",
+      filterLearned: "Mastered",
+      filterUnlearned: "Pending",
+      searchPlaceholder: "Search Arabic, English, hanzi or pinyin…",
+      learned: "Mastered",
+      mark: "Mark mastered",
+      unmark: "Unmark",
+      empty: "No words match.",
+    },
+    flashcards: {
+      eyebrow: "Flashcards",
+      title: "HSK 1 flashcards",
+      subtitle: "Tap a card to flip. Choose 'I know it' to record it as mastered.",
+      front: "Hanzi",
+      back: "Translation",
+      know: "I know it",
+      dontKnow: "Not yet",
+      next: "Next",
+      prev: "Previous",
+      done: "You finished all the cards!",
+      restart: "Start over",
+      filterByLesson: "Pick a lesson",
+      allLessons: "All lessons",
+    },
+    reading: {
+      eyebrow: "Reading",
+      title: "HSK 1 reading texts",
+      subtitle: "Short paragraphs using lesson vocabulary. Tap any character to peek at the meaning.",
+    },
+    writing: {
+      eyebrow: "Writing",
+      title: "Writing practice",
+      subtitle: "Trace the shape of each character and see its stroke count.",
+      strokesLabel: "Strokes",
+      hint: "Tap a card to see the next character.",
+    },
+    listening: {
+      eyebrow: "Listening",
+      title: "Listening practice",
+      subtitle: "Uses the browser's built-in speech engine to read each line aloud.",
+      play: "Play",
+      stop: "Stop",
+      repeat: "Repeat",
+      ttsUnavailable: "Your browser doesn't expose a Chinese voice. Try another browser.",
+    },
+    grammar: {
+      eyebrow: "Grammar",
+      title: "HSK 1 grammar map",
+      subtitle: "Key grammar points by lesson.",
+      examples: "Examples",
+    },
+    exercises: {
+      eyebrow: "Exercises",
+      title: "Mixed exercises",
+      subtitle: "A varied set drawn from every lesson. Check then continue.",
+      check: "Check",
+      correct: "Correct!",
+      wrong: "Not quite.",
+      next: "Next",
+      finish: "All exercises done!",
+      restart: "Restart",
+      score: "Your score",
+    },
+    exam: {
+      eyebrow: "Exam",
+      title: "HSK 1 mock exam",
+      subtitle: "20 mixed questions from vocabulary and grammar.",
+      start: "Start the exam",
+      submit: "Submit answers",
+      result: "Exam result",
+      again: "New exam",
+      questionN: "Question",
+      of: "of",
+      yourAnswer: "Your answer",
+      correctAnswer: "Correct answer",
+      keep: "Save score",
+    },
+    dictionary: {
+      eyebrow: "Dictionary",
+      title: "hsk-v1 dictionary",
+      subtitle: "Search across all three languages.",
+      placeholder: "Search…",
+      empty: "No matches. Try hanzi, pinyin or a meaning.",
+      partOfSpeech: "Part of speech",
+    },
+    imageQuiz: {
+      eyebrow: "Image quiz",
+      title: "Image quiz",
+      subtitle: "Pick the Chinese word that matches the picture. Tap 'new picture' to continue.",
+      next: "New picture",
+    },
+    footer: {
+      tagline: "hsk-v1 — Mandarin learning for Arabic & English speakers.",
+      langs: "Languages",
+      product: "Product",
+      legal: "Notice",
+      copyright: "Platform © hsk-v1. Vocabulary references public HSK 1 reference data; example texts are original.",
+      built: "Built with React + FastAPI",
+    },
+    common: {
+      back: "Back",
+      home: "Home",
+      go: "Go",
+      open: "Open",
+      close: "Close",
+      yes: "Yes",
+      no: "No",
+      retry: "Try again",
+      skipped: "Skipped",
+    },
+    languageSwitchLabel: "Language",
+  },
+
+  cn: {
+    dir: "ltr",
+    lang: "cn",
+    htmlLang: "zh",
+    shared,
+    nav: { keys: navKeys, labels: navLabels.cn, primary: "开始学习" },
+    hero: {
+      eyebrow: "HSK · 一级",
+      titlePre: "学汉语",
+      titleEm: "走对路，",
+      titlePost: "一步一步来。",
+      lede: "150 个词、15 节课、入门语法、可点译阅读、模拟考试 — 一站式。",
+      ctaPrimary: "进入平台",
+      ctaSecondary: "浏览词汇",
+      cuesEyebrow: "HSK 1 大纲",
+      cues: ["问候", "代词", "家人", "数字", "时间", "饮食", "形容词", "方向", "天气", "日常", "健康", "连词"],
+      hint: "滚动控制视频",
+    },
+    landing: {
+      featuresEyebrow: "都有什么",
+      featuresTitle: "hsk-v1 — 入门 HSK 1 所需的一切。",
+      features: featureCards.cn,
+      ctaTitle: "准备好了吗？",
+      ctaSubtitle: "进入主面板，从第一课开始。",
+      ctaButton: "从第一课开始",
+    },
+    dashboard: {
+      eyebrow: "面板",
+      title: "学习面板",
+      subtitle: "跟踪 15 课和 150 词的进度。",
+      progress: "完成度",
+      learnedWords: "已掌握词",
+      lessonsDone: "已完成课",
+      examScore: "考试最高分",
+      cards: {
+        lessons: "继续课程",
+        vocab: "浏览词汇",
+        flashcards: "练习闪卡",
+        reading: "阅读文本",
+        exercises: "做练习",
+        exam: "模拟考试",
+      },
+      none: "还没开始 — 点击任意卡片开始。",
+      reset: "重置进度",
+      resetConfirm: "清除本地保存的所有进度？",
+    },
+    lessonsList: {
+      eyebrow: "课程",
+      title: "全部 HSK 1 课程",
+      subtitle: "点击任意课程进入词汇、语法、阅读和练习。",
+      vocabCount: "词",
+      grammarCount: "语法",
+      exercisesCount: "练习",
+      open: "打开课程",
+    },
+    lessonView: {
+      vocab: "本课词汇",
+      grammar: "语法重点",
+      reading: "阅读文本",
+      exercises: "本课练习",
+      markDone: "标记完成",
+      doneState: "已完成 ✔",
+      next: "下一课",
+      prev: "上一课",
+      readingHint: "点击汉字查看翻译。",
+      exampleLabel: "例",
+    },
+    vocab: {
+      eyebrow: "词汇",
+      title: "HSK 1 全部词汇",
+      subtitle: "150 个核心词，点击词条标记为已掌握。",
+      filterAll: "全部",
+      filterLearned: "已掌握",
+      filterUnlearned: "未掌握",
+      searchPlaceholder: "按汉字、拼音或释义搜索…",
+      learned: "已掌握",
+      mark: "标为已掌握",
+      unmark: "取消",
+      empty: "没有匹配的词。",
+    },
+    flashcards: {
+      eyebrow: "闪卡",
+      title: "HSK 1 闪卡",
+      subtitle: "点击翻面，选择「我会」记为已掌握。",
+      front: "汉字",
+      back: "翻译",
+      know: "我会",
+      dontKnow: "不会",
+      next: "下一张",
+      prev: "上一张",
+      done: "你完成了所有闪卡！",
+      restart: "重新开始",
+      filterByLesson: "选择课程",
+      allLessons: "全部课程",
+    },
+    reading: { eyebrow: "阅读", title: "HSK 1 阅读", subtitle: "用本课词汇写成的短文，点击汉字查看释义。" },
+    writing: { eyebrow: "书写", title: "书写练习", subtitle: "查看每个汉字的笔画数。", strokesLabel: "笔画", hint: "点击卡片查看下一个汉字。" },
+    listening: { eyebrow: "听力", title: "听力练习", subtitle: "使用浏览器内置语音读出文本。", play: "播放", stop: "停止", repeat: "重播", ttsUnavailable: "浏览器不支持中文语音。" },
+    grammar:   { eyebrow: "语法", title: "HSK 1 语法图谱", subtitle: "按课程整理的关键语法点。", examples: "例句" },
+    exercises: { eyebrow: "练习", title: "综合练习", subtitle: "来自各课的混合练习。", check: "检查", correct: "正确！", wrong: "再试一次。", next: "下一题", finish: "全部完成！", restart: "重新开始", score: "得分" },
+    exam:      { eyebrow: "考试", title: "HSK 1 模拟考试", subtitle: "20 道混合题。", start: "开始考试", submit: "提交答案", result: "考试结果", again: "再来一次", questionN: "第", of: "/", yourAnswer: "你的答案", correctAnswer: "正确答案", keep: "保存成绩" },
+    dictionary:{ eyebrow: "字典", title: "hsk-v1 字典", subtitle: "三语搜索任意词。", placeholder: "搜索…", empty: "没有匹配。", partOfSpeech: "词性" },
+    imageQuiz: { eyebrow: "图片", title: "图片测验", subtitle: "为图片选出对应的汉字，点击「下一张图」继续。", next: "下一张图" },
+    footer: {
+      tagline: "hsk-v1 — 面向阿拉伯语与英语学习者的普通话平台。",
+      langs: "语言",
+      product: "产品",
+      legal: "声明",
+      copyright: "平台 © hsk-v1。词表为 HSK 1 公共参考；示例文本均为原创。",
+      built: "由 React + FastAPI 构建",
+    },
+    common: { back: "返回", home: "首页", go: "前往", open: "打开", close: "关闭", yes: "是", no: "否", retry: "重试", skipped: "跳过" },
+    languageSwitchLabel: "语言",
+  },
+};
+
+const LangContext = createContext({ lang: "ar", setLang: () => {} });
+
+export function LanguageProvider({ children }) {
+  const [lang, setLang] = useState(() => {
+    try {
+      const saved = localStorage.getItem("hsk-v1.lang");
+      if (saved && content[saved]) return saved;
+    } catch (_) { /* ignore */ }
+    return "ar";
+  });
+
+  useEffect(() => {
+    const c = content[lang];
+    document.documentElement.setAttribute("dir", c.dir);
+    document.documentElement.setAttribute("lang", c.htmlLang);
+    document.documentElement.setAttribute("data-lang", c.lang);
+    try { localStorage.setItem("hsk-v1.lang", lang); } catch (_) { /* ignore */ }
+  }, [lang]);
+
+  const value = useMemo(() => ({ lang, setLang }), [lang]);
+  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
+}
+
+export function useLang() {
+  return useContext(LangContext);
+}
+
+export function useContent() {
+  const { lang } = useLang();
+  return content[lang];
+}
+
+export function pickLang(obj, lang, fallback = "en") {
+  if (!obj) return "";
+  if (typeof obj === "string") return obj;
+  return obj[lang] ?? obj[fallback] ?? obj.en ?? Object.values(obj)[0] ?? "";
+}
+
+export const LANGS = ["ar", "en", "cn"];
