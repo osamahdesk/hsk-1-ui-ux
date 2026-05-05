@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import PageShell, { PageHeader } from "@/components/PageShell";
 import ClickableHanzi from "@/components/WordPopover";
 import { LESSONS, lessonVocab } from "@/data/hsk1";
+import { LESSON_EXTRAS } from "@/data/hsk1_extras";
 import { useContent, useLang, pickLang } from "@/lib/i18n";
 import { markLessonProgress, loadProgress } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -147,6 +148,11 @@ export default function LessonView() {
 
   const status = loadProgress().lessons[lesson.id]?.status;
   const vocab = lessonVocab(lesson.id);
+  const extras = LESSON_EXTRAS[lesson.id] || {};
+  const grammarAll = [...lesson.grammar, ...(extras.extraGrammar || [])];
+  const readingExtra = extras.extraReading || [];
+  const dialogues = extras.dialogues || [];
+  const exercisesAll = [...lesson.exercises, ...(extras.extraExercises || [])];
   const prev = LESSONS.find((l) => l.id === lesson.id - 1);
   const next = LESSONS.find((l) => l.id === lesson.id + 1);
 
@@ -192,7 +198,7 @@ export default function LessonView() {
         <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-14">
           <div className="label-eyebrow text-ink-2 mb-5">{c.lessonView.grammar}</div>
           <div className="grid md:grid-cols-2 gap-5">
-            {lesson.grammar.map((g, i) => (
+            {grammarAll.map((g, i) => (
               <div key={i} className="rounded-2xl border border-white/10 p-6 bg-white/[0.03]">
                 <div className="font-display text-xl">{pickLang(g.title, lang)}</div>
                 <p className="mt-2 opacity-80 text-[14px] leading-relaxed">{pickLang(g.explain, lang)}</p>
@@ -230,15 +236,47 @@ export default function LessonView() {
               </div>
             ))}
           </div>
+          {readingExtra.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-ink-9/10 bg-white p-6 space-y-4">
+              {readingExtra.map((p, i) => (
+                <div key={i}>
+                  <div className="text-xl leading-relaxed"><ClickableHanzi text={p.cn} /></div>
+                  <div className="font-mono text-[11.5px] tracking-widest opacity-60 mt-1">{p.pinyin}</div>
+                  <div className="mt-1 opacity-80 text-[13.5px]">{lang === "ar" ? p.ar : lang === "en" ? p.en : p.cn}</div>
+                </div>
+              ))}
+            </div>
+          )}
           <p className="mt-3 font-mono text-[11px] uppercase tracking-widest opacity-60">{c.lessonView.readingHint}</p>
         </div>
       </section>
+
+      {dialogues.length > 0 && (
+        <section className="bg-ink-1/60">
+          <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-12">
+            <div className="label-eyebrow mb-5">{c.lessonView.dialogues}</div>
+            <div className="grid md:grid-cols-2 gap-5">
+              {dialogues.map((dlg, di) => (
+                <div key={di} className="rounded-2xl border border-ink-9/10 bg-ink-0 p-5 space-y-3">
+                  {dlg.map((line, li) => (
+                    <div key={li} className="border-l-2 border-accent ps-3">
+                      <div className="text-lg leading-snug"><ClickableHanzi text={line.cn} /></div>
+                      <div className="font-mono text-[11.5px] tracking-widest opacity-60">{line.pinyin}</div>
+                      <div className="text-[13.5px] opacity-80 mt-0.5">{lang === "ar" ? line.ar : lang === "en" ? line.en : line.cn}</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="max-w-[1400px] mx-auto px-5 md:px-10 pb-16">
           <div className="label-eyebrow mb-4">{c.lessonView.exercises}</div>
           <div className="space-y-5">
-            {lesson.exercises.map((ex, i) => (
+            {exercisesAll.map((ex, i) => (
               <Exercise key={i} ex={ex} lang={lang} c={c} />
             ))}
           </div>

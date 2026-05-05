@@ -36,6 +36,7 @@ export default function Learn() {
 
   const cards = [
     { title: c.dashboard.cards.lessons,    to: "/lessons",    accent: true },
+    { title: c.dashboard.cards.study,      to: "/study",      accent: true },
     { title: c.dashboard.cards.vocab,      to: "/vocab" },
     { title: c.dashboard.cards.flashcards, to: "/flashcards" },
     { title: c.dashboard.cards.reading,    to: "/reading" },

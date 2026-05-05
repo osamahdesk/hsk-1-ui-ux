@@ -17,6 +17,7 @@ import Exercises from "@/pages/Exercises";
 import Exam from "@/pages/Exam";
 import Dictionary from "@/pages/Dictionary";
 import ImageQuiz from "@/pages/ImageQuiz";
+import Study from "@/pages/Study";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
             <Route path="/exam" element={<Exam />} />
             <Route path="/dictionary" element={<Dictionary />} />
             <Route path="/image-quiz" element={<ImageQuiz />} />
+            <Route path="/study" element={<Study />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

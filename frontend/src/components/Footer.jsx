@@ -31,8 +31,8 @@ export default function Footer({ tone = "dark" }) {
         </div>
       </div>
       <div className={`border-t ${dark ? "border-white/10" : "border-ink-9/10"}`}>
-        <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-5 text-[11px] font-mono uppercase tracking-widest opacity-60 flex justify-between">
-          <span>© {new Date().getFullYear()} hsk-v1</span>
+        <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-5 text-[11px] font-mono uppercase tracking-widest opacity-60 flex flex-wrap gap-3 justify-between">
+          <span>© {new Date().getFullYear()} hsk-v1 · Osama Al-Huwaish</span>
           <span>HSK · 1</span>
         </div>
       </div>
